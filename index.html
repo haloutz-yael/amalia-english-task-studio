@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Amalia's Presentation Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Questrial&display=swap">
+<style>
+/* Layout: a studio with a top bar of 5 rooms (Missions, Write, Design, Claude, Practice); one room shows at a time. */
+:root {
+  --bg: #F3F5FC;
+  --surface: #FFFFFF;
+  --ink: #1C2546;
+  --muted: #5B6488;
+  --line: #DCE0F0;
+  --accent: #5B3FE0;
+  --accent-soft: #ECE8FF;
+  --sun: #FFB020;
+  --done: #1E9E5A;
+  --done-soft: #E2F6EA;
+  --warn: #C2410C;
+  --warn-soft: #FFF0E6;
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-slide: "Century Gothic", "Questrial", "Avenir", sans-serif;
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12152A; --surface: #1C2140; --ink: #EEF0FB; --muted: #A9B0D3; --line: #2E3560;
+    --accent: #A08CFF; --accent-soft: #2A2758; --sun: #FFC24D; --done: #4BD08A; --done-soft: #183A2C;
+    --warn: #FF9A6B; --warn-soft: #3A2318; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12152A; --surface: #1C2140; --ink: #EEF0FB; --muted: #A9B0D3; --line: #2E3560;
+  --accent: #A08CFF; --accent-soft: #2A2758; --sun: #FFC24D; --done: #4BD08A; --done-soft: #183A2C;
+  --warn: #FF9A6B; --warn-soft: #3A2318; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 64px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; }
+h3 { font-size: 19px; }
+p { margin: 0; }
+.he { direction: rtl; text-align: right; color: var(--muted); font-size: 15px; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* top bar */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px 14px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; }
+.brand-mark svg { width: 24px; height: 24px; }
+.brand small { display: block; color: var(--muted); font-size: 14px; }
+.starcount { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 20px; background: var(--surface); border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; }
+.starcount svg { width: 22px; height: 22px; }
+nav.rooms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+nav.rooms a { text-decoration: none; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 10px 6px; text-align: center; font-weight: 800; font-size: 15px; }
+nav.rooms a[aria-current="page"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+nav.rooms a.locked { opacity: .55; border-style: dashed; cursor: not-allowed; }
+.lk { display: inline-block; width: 14px; height: 14px; vertical-align: -1px; margin-right: 4px; }
+.nextroom { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border: 2px solid var(--done); background: var(--done-soft); }
+.lockedgo { font-size: 14px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.tick:disabled { opacity: .4; cursor: not-allowed; }
+nav.rooms a span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+
+.room { display: grid; gap: 18px; }
+.intro { display: grid; gap: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+.card { align-content: start; }
+.btn { border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 800; background: var(--accent); color: #fff; }
+.btn.ghost { background: var(--accent-soft); color: var(--ink); }
+.btn.small { padding: 6px 12px; font-size: 15px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.iconbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.iconbtn svg { width: 20px; height: 20px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); }
+.pill.ok { background: var(--done-soft); color: var(--done); }
+.pill.no { background: var(--warn-soft); color: var(--warn); }
+
+/* finish lines */
+.finish { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.finish .card { gap: 4px; }
+.finish b { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.daysleft { font-size: 40px; font-family: var(--font-display); color: var(--accent); line-height: 1; }
+
+/* planner */
+.planner { width: 100%; border-collapse: collapse; }
+.planner th, .planner td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.planner th { font-size: 14px; color: var(--muted); font-weight: 700; }
+.planner select { padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); max-width: 100%; }
+.scroll { overflow-x: auto; }
+
+/* missions */
+.part { display: grid; gap: 10px; }
+.part-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.mission { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); }
+.mission.done { border-color: var(--done); background: var(--done-soft); }
+.tick { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); display: grid; place-items: center; }
+.mission.done .tick { background: var(--done); border-color: var(--done); }
+.tick svg { width: 22px; height: 22px; opacity: 0; }
+.mission.done .tick svg { opacity: 1; }
+.mission .num { font-family: var(--font-display); color: var(--accent); margin-right: 4px; }
+.mission small { color: var(--muted); }
+.mission.done .mtext { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, var(--done) 60%, transparent); }
+
+/* write */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 14px; font-weight: 800; }
+.tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tab .pill { margin-left: 6px; }
+.lines { display: grid; gap: 10px; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: start; }
+.emojirow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 14px; background: var(--accent-soft); align-items: center; }
+.emo { border: 0; background: var(--surface); border-radius: 10px; width: 44px; height: 44px; font-size: 24px; display: grid; place-items: center; }
+.emo:hover { transform: scale(1.1); }
+.line input, .titleinput { width: 100%; padding: 12px 14px; font-size: 19px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); min-width: 0; }
+.line input:focus, .titleinput:focus { border-color: var(--accent); outline: none; }
+.checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: -2px; }
+.starters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 2px dashed var(--accent); background: transparent; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 15px; }
+.chip:disabled { opacity: .4; }
+.counter { font-weight: 800; color: var(--muted); }
+label.check { display: flex; gap: 10px; align-items: center; font-weight: 700; cursor: pointer; }
+label.check input { width: 22px; height: 22px; accent-color: var(--done); }
+
+/* slide preview */
+.slide { aspect-ratio: 16 / 9; width: 100%; max-width: 100%; border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 6px 20px rgba(20, 24, 60, .12); font-family: var(--font-slide); container-type: inline-size; }
+.slide .ph { background: #D9DCE6; display: grid; place-items: center; color: #5B6488; font-family: var(--font-body); font-size: 4cqw; text-align: center; padding: 6%; }
+.slide .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slide .ph.has { padding: 0; background: transparent; }
+.pic { position: relative; width: 100%; height: 100%; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph.f-polaroid, .ph.f-color, .ph.f-round { padding: 7% 6%; }
+.f-polaroid .pic { background: #fff; padding: 5% 5% 16%; box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.18); transform: rotate(-3deg); }
+.f-color .pic img { border: 1.6cqw solid var(--fc); border-radius: 3cqw; }
+.f-round .pic img { border-radius: 50% / 40%; }
+.stk { position: absolute; font-size: 11cqw; line-height: 1; filter: drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.25)); pointer-events: none; }
+.stk.p0 { top: -3%; right: -4%; transform: rotate(12deg); }
+.stk.p1 { bottom: -3%; left: -4%; transform: rotate(-10deg); }
+.bigphoto .stk { font-size: 64px; }
+.bigphoto.has { background: transparent; padding: 18px; }
+.bigphoto .pic { container-type: inline-size; }
+.frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.frames button { border: 3px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px; font-weight: 800; display: grid; gap: 8px; justify-items: center; }
+.frames button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.mini { width: 70px; height: 52px; background: linear-gradient(135deg, #8EC5FC, #E0C3FC); }
+.stickers { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stickers .emo { width: 40px; height: 40px; font-size: 22px; border: 1px solid var(--line); }
+.placed { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 10px; background: var(--accent-soft); font-size: 20px; border: 0; }
+.placed small { font-size: 13px; font-weight: 800; }
+.slide .tx { padding: 7% 7%; display: flex; flex-direction: column; gap: 3cqw; overflow: hidden; }
+.slide .st { font-weight: 700; font-size: 5.6cqw; line-height: 1.1; }
+.slide .sl { font-size: 3.1cqw; line-height: 1.35; display: grid; gap: 1.2cqw; }
+.slides3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.pal { border: 3px solid var(--line); border-radius: 16px; background: var(--surface); padding: 12px; text-align: left; display: grid; gap: 8px; }
+.pal[aria-pressed="true"] { border-color: var(--accent); }
+.sw { display: flex; gap: 6px; }
+.sw i { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); display: block; }
+.photoslot { display: grid; gap: 8px; }
+.filebtn { position: relative; overflow: hidden; display: inline-block; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* claude */
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.key { border: 2px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 2px; background: var(--bg); }
+.key.ok { border-color: var(--done); background: var(--done-soft); }
+.key kbd { font-family: var(--font-display); font-size: 18px; }
+.key small { color: var(--muted); }
+textarea { width: 100%; min-height: 90px; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font-size: 18px; }
+.msg { display: grid; gap: 8px; }
+.msg pre { white-space: pre-wrap; word-wrap: break-word; margin: 0; padding: 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-family: var(--font-body); font-size: 16px; }
+.step { font-family: var(--font-display); background: var(--accent); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+.note { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
+a.link { color: var(--accent); font-weight: 800; }
+
+/* practice */
+.stage { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .stage { grid-template-columns: 1fr; } nav.rooms a span { display: none; } }
+.bigphoto { aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--line); display: grid; place-items: center; color: var(--muted); text-align: center; padding: 0; }
+.bigphoto img { width: 100%; height: 100%; object-fit: cover; }
+.timer { font-family: var(--font-display); font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; }
+.hidden-words { filter: blur(7px); user-select: none; }
+.seg { display: inline-flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 8px 14px; font-weight: 800; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* celebration */
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 14px 20px; border-radius: 16px; font-weight: 800; font-size: 18px; z-index: 30; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 29; }
+.savenote { color: var(--muted); font-size: 13px; }
+.grownups { margin-top: 28px; }
+.grownups summary { cursor: pointer; }
+.gbody { display: grid; gap: 10px; margin-top: 10px; }
+.gbody hr { border: 0; border-top: 1px solid var(--line); width: 100%; }
+#bk-out, #bk-in { min-height: 70px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <div><h1>Amalia's Presentation Studio</h1><small>English presentation · Thursday 3/12</small></div>
+    </div>
+    <div class="starcount" title="Stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--sun)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span id="stars">0</span>/13</div>
+  </header>
+  <nav class="rooms" aria-label="Rooms">
+    <a href="#missions">Missions<span>Plan and stars</span></a>
+    <a href="#write">Write<span>Missions 1 to 4</span></a>
+    <a href="#design">Design<span>Missions 5 and 6</span></a>
+    <a href="#claude">Claude<span>Missions 7 to 10</span></a>
+    <a href="#practice">Practice<span>Missions 11 to 13</span></a>
+  </nav>
+  <main id="view" class="room"></main>
+  <p class="savenote" id="savenote"></p>
+  <details class="card grownups" id="grownups">
+    <summary><strong>For grown-ups: backup and restore</strong></summary>
+    <div class="gbody">
+      <p>Copy a backup of all of Amalia's work (sentences, choices, stars and photos) and paste it into an email to yourself. Do this after each work session.</p>
+      <div class="row"><button class="btn" id="bk-copy" type="button">Copy backup</button><span id="bk-msg" class="savenote"></span></div>
+      <textarea id="bk-out" readonly hidden aria-label="Backup text"></textarea>
+      <hr>
+      <p><strong>Restore:</strong> paste a backup here. It replaces the work on this computer.</p>
+      <textarea id="bk-in" placeholder="Paste the backup text here" aria-label="Paste backup"></textarea>
+      <div class="row"><button class="btn ghost" id="bk-restore" type="button">Restore this backup</button><span id="bk-rmsg" class="savenote"></span></div>
+    </div>
+  </details>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- content ---------- */
+  var PARTS = [
+    { id: "A", name: "My words", last: "mon", mins: 40 },
+    { id: "B", name: "My look", last: "mon", mins: 15 },
+    { id: "C", name: "Build with Claude", last: "wed", mins: 35 },
+    { id: "D", name: "Ready to shine", last: "thu", mins: 20 }
+  ];
+  var MISSIONS = [
+    { n: 1, part: "A", text: "Write Slide 1, \"All About Me\". Ideas: book page 18.", min: 10, go: "write", slide: 0 },
+    { n: 2, part: "A", text: "Write Slide 2, \"New Year\". Ideas: book page 50.", min: 10, go: "write", slide: 1 },
+    { n: 3, part: "A", text: "Write Slide 3, \"My Room\". Ideas: book pages 58 and 59.", min: 10, go: "write", slide: 2 },
+    { n: 4, part: "A", text: "Polish your words. Make every check green. Read all 3 slides out loud.", min: 10, go: "write" },
+    { n: 5, part: "B", text: "Choose your colors.", min: 2, go: "design" },
+    { n: 6, part: "B", text: "Take your 3 photos and add them.", min: 10, go: "design" },
+    { n: 7, part: "C", text: "Learn the 4 super keys.", min: 3, go: "claude" },
+    { n: 8, part: "C", text: "Polish again with Claude. Fix the mistakes yourself.", min: 15, go: "claude" },
+    { n: 9, part: "C", text: "Send your photos and design. Get your PowerPoint file.", min: 7, go: "claude" },
+    { n: 10, part: "C", text: "Check every word. Save it on the USB and test it.", min: 10, go: "claude" },
+    { n: 11, part: "D", text: "Practice 2 times. Film one time. Find 2 things you did well.", min: 10, go: "practice" },
+    { n: 12, part: "D", text: "Talk from your photo. No reading.", min: 5, go: "practice" },
+    { n: 13, part: "D", text: "Thursday morning: one last practice. USB in your bag.", min: 5, go: "practice" }
+  ];
+  var DAYS = [
+    { id: "sun", label: "Sunday 29/11" },
+    { id: "mon", label: "Monday 30/11" },
+    { id: "tue", label: "Tuesday 1/12" },
+    { id: "wed", label: "Wednesday 2/12" },
+    { id: "thu", label: "Thursday 3/12 (morning)" }
+  ];
+  var TIMES = ["Morning", "After school", "Afternoon", "After dinner"];
+  var SLIDES = [
+    { title: "All About Me 👋", page: "Book page 18", starters: [
+      "Hello, my name is ___.", "I am ___ years old.", "I live in ___.", "I am in ___ grade.",
+      "I have ___.", "I like ___.", "I don't like ___.", "My favorite ___ is ___.", "I can ___." ] },
+    { title: "New Year 🎉", page: "Book page 50", starters: [
+      "New Year is in ___.", "On New Year, people ___.", "We eat ___.", "We say \"___!\"",
+      "My family ___.", "I like New Year because ___." ] },
+    { title: "My Room 🏠", page: "Book pages 58 and 59", starters: [
+      "This is my ___.", "My room is ___.", "In my room there is a ___.", "There are ___ ___.",
+      "The ___ is next to the ___.", "My favorite thing in my room is ___.", "I love my room because ___." ] }
+  ];
+  var PALETTES = [
+    { id: "ocean", name: "Ocean", bg: "#FDF8F2", text: "#1D3557", title: "#E76F51", names: ["cream", "navy blue", "coral"] },
+    { id: "garden", name: "Garden", bg: "#F7F5EF", text: "#2F3E34", title: "#5E9C4B", names: ["soft white", "dark green", "leaf green"] },
+    { id: "berry", name: "Berry", bg: "#FFF5F7", text: "#3A2340", title: "#D1495B", names: ["pale pink", "plum", "raspberry"] },
+    { id: "sunny", name: "Sunny", bg: "#FFF9EC", text: "#3B2F2A", title: "#E07A1F", names: ["light sand", "dark brown", "orange"] }
+  ];
+  var MAXLINES = 4;
+
+  function defaults() {
+    return {
+      v: 1, updatedAt: 0,
+      plan: { A: { day: "", time: "" }, B: { day: "", time: "" }, C: { day: "", time: "" }, D: { day: "", time: "" } },
+      done: {},
+      slides: SLIDES.map(function (s) { return { title: s.title, lines: [], known: false }; }),
+      palette: "",
+      keys: { shift: false, backspace: false, enter: false, undo: false },
+      usb: {}, thursday: {}, runs: 0, filmed: false, cleanRuns: 0, copied: {}, claude: { fixed: false, file: false },
+      frame: "", stickers: { "0": [], "1": [], "2": [] }
+    };
+  }
+  function merge(base, src) {
+    if (!src || typeof src !== "object") return base;
+    Object.keys(base).forEach(function (k) {
+      if (!(k in src)) return;
+      var b = base[k], s = src[k];
+      if (Array.isArray(b)) {
+        if (Array.isArray(s)) base[k] = (b.length && b[0] && typeof b[0] === "object") ? b.map(function (item, i) { return merge(item, s[i]); }) : s.slice();
+      } else if (b && typeof b === "object") {
+        base[k] = (Object.keys(b).length === 0) ? (s && typeof s === "object" ? s : b) : merge(b, s);
+      } else if (typeof s === typeof b) base[k] = s;
+    });
+    if (Array.isArray(base.slides)) base.slides.forEach(function (sl) { if (!Array.isArray(sl.lines)) sl.lines = []; sl.lines = sl.lines.filter(function (l) { return typeof l === "string"; }).slice(0, MAXLINES); });
+    return base;
+  }
+
+  var state = defaults();
+  var photos = ["", "", ""];
+  var ui = { slide: 0, practiceSlide: 0, mode: "photo", peek: false, run: null, emojiFor: null };
+
+  /* ---------- storage: shared store when available, browser copy as backup ---------- */
+  var LS = "amalia-studio-v2";
+  /* Fresh start for Amalia: clear the test data saved under the old name. */
+  try { ["", "-photo0", "-photo1", "-photo2"].forEach(function (x) { localStorage.removeItem("amalia-studio-v1" + x); }); } catch (e) {}
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  try { var cached = lsGet(LS); if (cached) state = merge(defaults(), JSON.parse(cached)); } catch (e) {}
+  for (var i = 0; i < 3; i++) { photos[i] = lsGet(LS + "-photo" + i) || ""; }
+
+  /* Saving: everything stays in this browser, so it works on any website and offline. */
+  function note(t) { document.getElementById("savenote").textContent = t; }
+  function save() {
+    state.updatedAt = Date.now();
+    var ok = lsSet(LS, JSON.stringify(state));
+    note(ok ? "Saved on this computer." : "This browser can't save. Keep this tab open until you finish.");
+  }
+  function savePhoto(i) {
+    var ok = photos[i] ? lsSet(LS + "-photo" + i, photos[i]) : (function () { try { localStorage.removeItem(LS + "-photo" + i); } catch (e) {} return true; })();
+    if (!ok) note("This photo is too big to save. It will show until you close the tab.");
+  }
+  function typing() { var a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"); }
+
+  /* Read aloud: the browser's own voices. Works in Chrome, Edge and Safari, even offline on most computers. */
+  var tts = ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance === "function";
+  var voice = null;
+  function pickVoice() {
+    if (!tts) return;
+    var vs = speechSynthesis.getVoices() || [];
+    voice = vs.filter(function (v) { return /^en[-_]US/i.test(v.lang) && v.localService; })[0] ||
+      vs.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] ||
+      vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || null;
+  }
+  if (tts) { pickVoice(); try { speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
+  function speak(text) {
+    if (!tts || !text) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text.replace(/[\p{Extended_Pictographic}\u200d\uFE0F\u20E3]/gu, "").replace(/_{2,}/g, "blank"));
+      u.lang = "en-US"; u.rate = 0.85; if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]; }); }
+  function stars() { return MISSIONS.filter(function (m) { return state.done[m.n]; }).length; }
+  var ORDER = ["missions", "write", "design", "claude", "practice"];
+  var NEEDS = { write: [], design: [1, 2, 3, 4], claude: [5, 6], practice: [7, 8, 9, 10] };
+  var ROOMNAME = { missions: "Missions", write: "Write", design: "Design", claude: "Claude", practice: "Practice" };
+  function roomDone(r) { return (NEEDS[r] || []).every(function (n) { return state.done[n]; }); }
+  function unlocked(r) {
+    if (r === "missions" || r === "write") return true;
+    var i = ORDER.indexOf(r);
+    for (var j = 2; j <= i; j++) { if (!roomDone(ORDER[j])) return false; }
+    return true;
+  }
+  function blocker(r) { var i = ORDER.indexOf(r); for (var j = 2; j <= i; j++) { if (!roomDone(ORDER[j])) return ORDER[j - 1]; } return null; }
+  function nextRoomHTML(r) {
+    var i = ORDER.indexOf(r), nx = ORDER[i + 1];
+    if (!nx) return "";
+    if (unlocked(nx)) return '<section class="card nextroom"><div><strong>All missions here are done!</strong><p>Room ' + ROOMNAME[nx] + ' is open now.</p></div><a class="btn" href="#' + nx + '">Go to ' + ROOMNAME[nx] + '</a></section>';
+    if (true) return '<section class="card" style="border-style:dashed"><p><strong>Next room: ' + ROOMNAME[nx] + '.</strong> It opens when all the missions in this room are done.</p><p class="he">החדר הבא נפתח כשכל המשימות בחדר הזה גמורות.</p></section>';
+    return "";
+  }
+  function partDone(p) { return MISSIONS.filter(function (m) { return m.part === p; }).every(function (m) { return state.done[m.n]; }); }
+  function pal() { return PALETTES.filter(function (p) { return p.id === state.palette; })[0] || null; }
+  var EMOJI_END = /[\s\p{Extended_Pictographic}\u200d\uFE0F\u20E3]+$/u;
+  var EMOJI_ANY = /[\p{Extended_Pictographic}\u200d\uFE0F\u20E3]/gu;
+  var NEXT_SENTENCE = /[.!?]["']?\s+["'(]?[A-Za-z0-9]/;
+  function noEmojiEnd(t) { return t.replace(EMOJI_END, ""); }
+  function hasEmoji(t) { EMOJI_ANY.lastIndex = 0; return EMOJI_ANY.test(t); }
+  var EMOJIS = [
+    ["\uD83D\uDE0A", "\uD83D\uDC4B", "\uD83C\uDF82", "\uD83C\uDFE0", "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67", "\uD83D\uDC36", "\uD83D\uDC31", "\u26BD", "\uD83C\uDFA8", "\uD83D\uDCDA", "\uD83C\uDFB5", "\uD83C\uDF55", "\u2764\uFE0F", "\u2B50"],
+    ["\uD83C\uDF89", "\uD83C\uDF4E", "\uD83C\uDF6F", "\uD83C\uDF86", "\uD83C\uDF47", "\uD83D\uDC1F", "\uD83C\uDF70", "\uD83C\uDF81", "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67", "\u2728", "\uD83D\uDCC5", "\uD83C\uDF38", "\u2764\uFE0F", "\uD83D\uDE0A"],
+    ["\uD83D\uDECF\uFE0F", "\uD83E\uDE91", "\uD83D\uDCDA", "\uD83E\uDDF8", "\uD83D\uDDBC\uFE0F", "\uD83E\uDE9F", "\uD83D\uDCA1", "\uD83C\uDF08", "\uD83E\uDDE9", "\uD83C\uDFA8", "\uD83E\uDEB4", "\uD83D\uDC36", "\u2764\uFE0F", "\uD83D\uDE0A"]
+  ];
+  function lineChecks(l) {
+    var t = noEmojiEnd(l.trim());
+    var startOk = /^["']?[A-Z0-9]/.test(t);
+    var iOk = !/(^|[^A-Za-z'])i([^A-Za-z]|$)/.test(t) && !/(^|[^A-Za-z])i'(m|ve|ll|d)\b/.test(t);
+    var nyOk = !/\bnew year\b|\bNew year\b|\bnew Year\b/.test(t);
+    var capMsg = !startOk ? "Start with a capital letter" : !iOk ? "Write I as a capital: I" : !nyOk ? "Write New Year with capitals" : "";
+    return {
+      capital: startOk && iOk && nyOk,
+      capMsg: capMsg,
+      one: !NEXT_SENTENCE.test(t),
+      end: /[.!?]["']?$/.test(t),
+      filled: t.length > 0 && t.indexOf("___") === -1 && t.indexOf("__") === -1
+    };
+  }
+  function slideReady(i) {
+    var s = state.slides[i];
+    var good = s.lines.filter(function (l) { var c = lineChecks(l); return c.capital && c.one && c.end && c.filled; }).length;
+    return { written: good >= 3, polished: s.lines.length >= 3 && good === s.lines.length && s.known };
+  }
+  var ICON = {
+    tick: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+  };
+
+  /* ---------- auto ticks + celebration ---------- */
+  function setDone(n, val) {
+    var before = PARTS.map(function (p) { return partDone(p.id); });
+    var was = !!state.done[n];
+    if (was === val) return;
+    if (val) state.done[n] = true; else delete state.done[n];
+    if (val) {
+      var m = MISSIONS[n - 1];
+      var pIdx = PARTS.findIndex(function (p) { return p.id === m.part; });
+      if (!before[pIdx] && partDone(m.part)) celebrate("Part " + m.part + " is done! Amazing work, Amalia!", true);
+      else celebrate("Mission " + n + " done! +1 star", false);
+    }
+    save();
+    document.getElementById("stars").textContent = stars();
+    var r = current(); navUpdate(r);
+    var nx = document.getElementById("nextroom"); if (nx) nx.innerHTML = nextRoomHTML(r);
+  }
+  /* Missions tick themselves. Each one has a check the app can see. */
+  function isThursday() { var n = new Date(); return n >= new Date(2026, 11, 3); }
+  function all(obj, ids) { return ids.every(function (j) { return obj && obj[j]; }); }
+  var CHECK = {
+    1: function () { return slideReady(0).written; },
+    2: function () { return slideReady(1).written; },
+    3: function () { return slideReady(2).written; },
+    4: function () { return [0, 1, 2].every(function (i) { return slideReady(i).polished; }); },
+    5: function () { return !!state.palette; },
+    6: function () { return photos.every(function (p) { return !!p; }); },
+    7: function () { var k = state.keys; return k.shift && k.backspace && k.enter && k.undo; },
+    8: function () { return all(state.copied, [0, 1, 2]) && state.claude.fixed; },
+    9: function () { return !!state.copied[3] && state.claude.file; },
+    10: function () { return all(state.usb, [0, 1, 2, 3]); },
+    11: function () { return state.runs >= 2 && state.filmed; },
+    12: function () { return state.cleanRuns >= 1; },
+    13: function () { return isThursday() && all(state.thursday, [0, 1, 2, 3]); }
+  };
+  /* strict: re-check every mission (on load). Otherwise a done mission stays done while she edits. */
+  function autoTicks(strict) {
+    MISSIONS.forEach(function (m) {
+      var ok = !!CHECK[m.n]();
+      if (ok) setDone(m.n, true);
+      else if (strict && state.done[m.n]) { delete state.done[m.n]; }
+    });
+    if (strict) save();
+  }
+  var toastTimer = null;
+  function celebrate(msg, big) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, big ? 3500 : 2000);
+    if (big) confetti();
+  }
+  function confetti() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.getElementById("fx"), ctx = c.getContext("2d");
+    c.width = innerWidth; c.height = innerHeight;
+    var cols = ["#5B3FE0", "#FFB020", "#1E9E5A", "#E76F51", "#3BA7FF"];
+    var ps = []; for (var i = 0; i < 120; i++) ps.push({ x: c.width / 2, y: c.height * 0.6, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[i % 5], a: Math.random() * 6 });
+    var f = 0;
+    (function step() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      ps.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.a += 0.2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+      if (++f < 110) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  /* ---------- slide preview ---------- */
+  var STICKERS = ["\u2B50", "\uD83D\uDC96", "\uD83C\uDF08", "\u2728", "\uD83C\uDF80", "\uD83E\uDD84", "\uD83C\uDF38", "\uD83D\uDE0E", "\uD83C\uDF88", "\uD83D\uDC51"];
+  var FRAMES = [
+    { id: "", name: "No frame", say: "" },
+    { id: "polaroid", name: "Instant photo", say: "Put each photo in a white frame like an instant photo (a thicker white edge at the bottom), turned a little to the left." },
+    { id: "color", name: "Color frame", say: "Put a thick frame in my titles color around each photo, with round corners." },
+    { id: "round", name: "Round", say: "Make each photo an oval shape." }
+  ];
+  function picHTML(i) {
+    var st = (state.stickers[String(i)] || []).slice(0, 2);
+    return '<div class="pic"><img alt="Photo for slide ' + (i + 1) + '" src="' + photos[i] + '">' + st.map(function (e, n) { return '<span class="stk p' + n + '" aria-hidden="true">' + esc(e) + "</span>"; }).join("") + "</div>";
+  }
+  function slideHTML(i) {
+    var p = pal() || { bg: "#FFFFFF", text: "#222222", title: "#555555" };
+    var s = state.slides[i];
+    var ph = photos[i] ? '<div class="ph has' + (state.frame ? " f-" + state.frame : "") + '" style="--fc:' + p.title + '">' + picHTML(i) + "</div>" : '<div class="ph">Your photo goes here</div>';
+    var lines = s.lines.length ? s.lines.map(function (l) { return "<div>" + esc(l) + "</div>"; }).join("") : '<div style="opacity:.5">Your sentences go here.</div>';
+    return '<div class="slide" style="background:' + p.bg + ';color:' + p.text + '">' + ph +
+      '<div class="tx"><div class="st" style="color:' + p.title + '">' + esc(s.title) + '</div><div class="sl">' + lines + "</div></div></div>";
+  }
+
+  /* ---------- rooms ---------- */
+  function daysLeft() {
+    var now = new Date(); var d = new Date(2026, 11, 3);
+    var a = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()), b = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.max(0, Math.round((b - a) / 86400000));
+  }
+  function roomMissions() {
+    var dl = daysLeft();
+    var h = '<div class="intro"><h2>Hi Amalia! You are the boss of this project.</h2>' +
+      '<p>Choose when you do each part. Each mission gets its star by itself when the work is really done.</p>' +
+      '<p class="he">את הבוסית של הפרויקט. בחרי מתי לעשות כל חלק, וכל משימה מקבלת כוכב לבד כשהעבודה באמת גמורה.</p></div>';
+    h += '<div class="finish">' +
+      '<div class="card"><span class="daysleft">' + dl + '</span><b>' + (dl === 1 ? "day" : "days") + ' to presentation day</b><small>Thursday 3/12</small></div>' +
+      '<div class="card"><b>Finish line 1</b><span>Parts A and B done by <strong>Monday night</strong></span>' + (partDone("A") && partDone("B") ? '<span class="pill ok">Done!</span>' : "") + '</div>' +
+      '<div class="card"><b>Finish line 2</b><span>Part C done by <strong>Wednesday night</strong></span>' + (partDone("C") ? '<span class="pill ok">Done!</span>' : "") + '</div></div>';
+    h += '<section class="card"><h3>My planner</h3><p class="he">בחרי יום ושעה לכל חלק.</p><div class="scroll"><table class="planner"><thead><tr><th>Part</th><th>Time it takes</th><th>My day</th><th>My time</th></tr></thead><tbody>';
+    PARTS.forEach(function (p) {
+      var lastIdx = DAYS.findIndex(function (d) { return d.id === p.last; });
+      var opts = '<option value="">Choose a day</option>' + DAYS.map(function (d) { return '<option value="' + d.id + '"' + (state.plan[p.id].day === d.id ? " selected" : "") + ">" + d.label + "</option>"; }).join("");
+      var topts = '<option value="">Choose a time</option>' + TIMES.map(function (t) { return '<option' + (state.plan[p.id].time === t ? " selected" : "") + ">" + t + "</option>"; }).join("");
+      var chosenIdx = DAYS.findIndex(function (d) { return d.id === state.plan[p.id].day; });
+      var late = p.id !== "D" && chosenIdx > lastIdx;
+      h += "<tr><td><strong>" + p.id + ". " + p.name + "</strong>" + (late ? '<br><span class="pill no">After the finish line. Is that OK?</span>' : "") + "</td><td>" + p.mins + " min</td>" +
+        '<td><select id="day-' + p.id + '" data-plan="' + p.id + '" data-k="day" aria-label="Day for part ' + p.id + '">' + opts + "</select></td>" +
+        '<td><select id="time-' + p.id + '" data-plan="' + p.id + '" data-k="time" aria-label="Time for part ' + p.id + '">' + topts + "</select></td></tr>";
+    });
+    h += "</tbody></table></div></section>";
+    PARTS.forEach(function (p) {
+      var ms = MISSIONS.filter(function (m) { return m.part === p.id; });
+      var c = ms.filter(function (m) { return state.done[m.n]; }).length;
+      var plan = state.plan[p.id];
+      var when = plan.day ? DAYS.filter(function (d) { return d.id === plan.day; })[0].label + (plan.time ? ", " + plan.time.toLowerCase() : "") : "No day chosen yet";
+      h += '<section class="part"><div class="part-head"><h3>Part ' + p.id + ". " + p.name + '</h3><span class="pill' + (c === ms.length ? " ok" : "") + '">' + c + " of " + ms.length + " · " + esc(when) + "</span></div>";
+      ms.forEach(function (m) {
+        var d = !!state.done[m.n];
+        var open = unlocked(m.go);
+        h += '<div class="mission' + (d ? " done" : "") + '"><span class="tick" role="img" aria-label="Mission ' + m.n + (d ? " done" : " not done yet") + '">' + ICON.tick + "</span>" +
+          '<div><span class="mtext"><span class="num">' + m.n + ".</span>" + esc(m.text) + "</span> <small>(" + m.min + " min)</small></div>" +
+          (open ? '<a class="btn small ghost" href="#' + m.go + '" data-slide="' + (m.slide === undefined ? "" : m.slide) + '">Go</a>' : '<span class="lockedgo">' + LOCKSVG + 'Locked</span>') + '</div>';
+      });
+      h += "</section>";
+    });
+    return h;
+  }
+
+  function roomWrite() {
+    var i = ui.slide, s = state.slides[i], info = SLIDES[i];
+    var h = '<div class="intro"><h2>Write your slides</h2><p>Up to 4 sentences on each slide. Tap a sentence starter, then change ___ to your own words.</p>' +
+      '<p class="he">עד 4 משפטים בכל שקופית. לחצי על התחלה של משפט, ואז החליפי את ה־___ במילים שלך.</p></div>';
+    h += '<div class="tabs" role="tablist">' + SLIDES.map(function (sl, j) {
+      var r = slideReady(j);
+      return '<button class="tab" role="tab" id="tab-' + j + '" data-tab="' + j + '" aria-selected="' + (j === i) + '">Slide ' + (j + 1) + (r.polished ? '<span class="pill ok">Polished</span>' : r.written ? '<span class="pill">Written</span>' : "") + "</button>";
+    }).join("") + "</div>";
+    h += '<div class="grid2"><section class="card"><div class="row" style="justify-content:space-between"><h3>Slide ' + (i + 1) + '</h3><span class="pill">' + esc(info.page) + '</span></div>' +
+      '<label for="title-' + i + '"><strong>Title</strong></label><input class="titleinput" id="title-' + i + '" data-title="' + i + '" value="' + esc(s.title) + '">' +
+      '<div class="row" style="justify-content:space-between"><strong>My sentences</strong><span class="counter" id="counter">' + s.lines.length + " of " + MAXLINES + "</span></div>" +
+      '<div class="lines">' + (s.lines.length ? s.lines.map(function (l, k) {
+        return '<div class="line"><input id="line-' + i + "-" + k + '" data-line="' + k + '" value="' + esc(l) + '" aria-label="Sentence ' + (k + 1) + '" autocomplete="off" spellcheck="true">' +
+          '<button class="iconbtn" data-emo="' + k + '" aria-label="Add an emoji to sentence ' + (k + 1) + '" aria-expanded="' + (ui.emojiFor === k) + '" style="font-size:19px">\uD83D\uDE0A</button>' +
+          (tts ? '<button class="iconbtn" data-say="' + k + '" aria-label="Hear sentence ' + (k + 1) + '">' + ICON.speak + "</button>" : "") +
+          '<button class="iconbtn" data-del="' + k + '" aria-label="Remove sentence ' + (k + 1) + '">' + ICON.trash + "</button>" +
+          (ui.emojiFor === k ? '<div class="emojirow" role="group" aria-label="Choose an emoji">' + EMOJIS[i].map(function (em) { return '<button class="emo" data-pick="' + em + '">' + em + "</button>"; }).join("") + (hasEmoji(l) ? '<button class="btn ghost small" data-pick="">No emoji</button>' : "") + "</div>" : "") +
+          '<div class="checks" id="checks-' + k + '">' + checksHTML(l) + "</div></div>";
+      }).join("") : '<p style="color:var(--muted)">No sentences yet. Tap a starter below.</p>') + "</div>" +
+      '<div><strong>Sentence starters</strong></div><div class="starters">' + info.starters.map(function (st, k) {
+        return '<button class="chip" data-starter="' + k + '"' + (s.lines.length >= MAXLINES ? " disabled" : "") + ">" + esc(st) + "</button>";
+      }).join("") + "</div>" +
+      '<button class="btn ghost small" data-blank="1"' + (s.lines.length >= MAXLINES ? " disabled" : "") + '>Write my own sentence</button></section>';
+    h += '<section class="card"><h3>Polish check</h3><p class="he">ליטוש: אות גדולה בהתחלה, נקודה בסוף, ואת יודעת מה כל מילה אומרת.</p>' +
+      "<p>Every sentence needs 3 green checks. Then tick the last box yourself.</p>" +
+      '<label class="check"><input type="checkbox" id="known-' + i + '" data-known="' + i + '"' + (s.known ? " checked" : "") + "> I can read every word and tell what it means.</label>" +
+      "<p style=\"color:var(--muted)\">A word is too hard? Change it to an easy word you know.</p>" +
+      '<div id="preview">' + slideHTML(i) + "</div>" +
+      (tts ? '<button class="btn ghost" data-sayall="1">Hear my whole slide</button>' : "") + "</section></div>";
+    h += '<div id="nextroom">' + nextRoomHTML("write") + "</div>";
+    return h;
+  }
+  function checksHTML(l) {
+    var c = lineChecks(l);
+    return '<span class="pill ' + (c.capital ? "ok" : "no") + '">' + (c.capital ? "Capital letters" : c.capMsg) + "</span>" +
+      '<span class="pill ' + (c.one ? "ok" : "no") + '">' + (c.one ? "One sentence" : "Only one sentence here") + "</span>" +
+      (c.one ? "" : '<button class="btn small" data-split="1">Split into lines</button>') +
+      '<span class="pill ' + (c.end ? "ok" : "no") + '">' + (c.end ? "Period at the end" : "Add a period at the end") + "</span>" +
+      '<span class="pill ' + (c.filled ? "ok" : "no") + '">' + (c.filled ? "No blanks" : "Fill the ___") + "</span>";
+  }
+
+  function roomDesign() {
+    var h = '<div class="intro"><h2>Make it gorgeous</h2><p>Less is more: one big photo, a few words, three colors, the same look on every slide.</p>' +
+      '<p class="he">פחות זה יותר: תמונה אחת גדולה, מעט מילים, שלושה צבעים, ואותו עיצוב בכל השקופיות.</p></div>';
+    h += '<section class="card"><h3>Mission 5. Choose your colors</h3><div class="palettes">' + PALETTES.map(function (p) {
+      return '<button class="pal" data-pal="' + p.id + '" aria-pressed="' + (state.palette === p.id) + '"><strong style="font-size:18px">' + p.name + '</strong><div class="sw"><i style="background:' + p.bg + '"></i><i style="background:' + p.text + '"></i><i style="background:' + p.title + '"></i></div><small>' + p.names.join(", ") + "</small></button>";
+    }).join("") + "</div></section>";
+    h += '<section class="card"><h3>Mission 6. Add your 3 photos</h3><p>Take them yourself. Hold the phone sideways and take photos in daylight.</p>' +
+      '<p class="he">צלמי בעצמך. החזיקי את הטלפון לרוחב וצלמי באור יום.</p>' +
+      '<div class="note" style="display:grid;gap:8px"><strong>How do the photos get from the phone to this computer?</strong>' +
+      '<ol style="margin:0;padding-left:22px;display:grid;gap:4px">' +
+      '<li>On the phone, send the 3 photos to yourself or to a grown-up in WhatsApp. Choose <em>HD</em> quality.</li>' +
+      '<li>On this computer, open <a class="link" href="https://web.whatsapp.com" target="_blank" rel="noopener">WhatsApp Web</a>, open that chat, and click each photo, then the download arrow. The photos go to the <em>Downloads</em> folder.</li>' +
+      '<li>Here, click <em>Add photo</em>, open <em>Downloads</em>, and pick the photo.</li></ol>' +
+      '<p>No WhatsApp? Email the photos to yourself and download them the same way.</p>' +
+      '<p class="he">שלחי את התמונות מהטלפון בוואטסאפ, פתחי WhatsApp Web במחשב, הורידי אותן לתיקיית ההורדות, ואז לחצי כאן על Add photo.</p>' +
+      '<p><strong>Keep the 3 photo files.</strong> You will send the same photos to Claude in mission 9.</p></div>' +
+      '<div class="slides3">' + [0, 1, 2].map(function (i) {
+        var idea = ["A selfie or your favorite thing", "New Year food, or a drawing you make", "Your room, from the door"][i];
+        return '<div class="photoslot">' + slideHTML(i) + '<small style="color:var(--muted)">Idea: ' + idea + '</small><div class="row"><span class="btn small filebtn">' + (photos[i] ? "Change photo" : "Add photo") + '<input type="file" accept="image/*" id="photo-' + i + '" data-photo="' + i + '" aria-label="Photo for slide ' + (i + 1) + '"></span>' +
+          (photos[i] ? '<button class="btn small ghost" data-unphoto="' + i + '">Remove</button>' : "") + "</div></div>";
+      }).join("") + "</div></section>";
+    var anyPhoto = photos.some(function (x) { return !!x; });
+    h += '<section class="card"><h3>Make your photos fun (extra)</h3><p>Pick one frame for all 3 photos, so the slides look like sisters. Then add up to 2 stickers on each photo.</p>' +
+      '<p class="he">בחרי מסגרת אחת לכל התמונות, והוסיפי עד 2 מדבקות לכל תמונה.</p>' +
+      '<div class="frames" role="group" aria-label="Photo frame">' + FRAMES.map(function (f) {
+        var miniStyle = f.id === "polaroid" ? "border:5px solid #fff;border-bottom-width:12px;transform:rotate(-3deg);box-shadow:0 2px 6px rgba(0,0,0,.2)" : f.id === "color" ? "border:5px solid " + ((pal() || { title: "#E76F51" }).title) + ";border-radius:8px" : f.id === "round" ? "border-radius:50% / 40%" : "";
+        return '<button data-frame="' + f.id + '" aria-pressed="' + (state.frame === f.id) + '"><span class="mini" style="' + miniStyle + '"></span>' + f.name + "</button>";
+      }).join("") + "</div>" +
+      (anyPhoto ? "" : '<p style="color:var(--muted)">Add your photos first to see the stickers on them.</p>') +
+      '<div class="slides3">' + [0, 1, 2].map(function (i) {
+        var placed = state.stickers[String(i)] || [];
+        return '<div class="photoslot"><strong>Slide ' + (i + 1) + ' stickers</strong><div class="stickers">' +
+          (placed.length ? placed.map(function (e, n) { return '<button class="placed" data-unstick="' + i + ":" + n + '" aria-label="Remove sticker">' + esc(e) + " <small>remove</small></button>"; }).join("") : '<small style="color:var(--muted)">No stickers yet.</small>') +
+          '</div><div class="stickers">' + STICKERS.map(function (e) { return '<button class="emo" data-stick="' + i + '" data-e="' + e + '"' + (placed.length >= 2 || !photos[i] ? " disabled" : "") + ">" + e + "</button>"; }).join("") + "</div></div>";
+      }).join("") + "</div></section>";
+    h += '<section class="card"><h3>The designer rules</h3><ul style="margin:0;padding-left:20px;display:grid;gap:4px">' +
+      "<li>One font: Century Gothic. Titles are bold.</li><li>Photo on the left half. Words on the right.</li><li>Title size 44. Sentences size 28.</li><li>Up to 4 sentences. The rest you say with your mouth.</li><li>Emoji: one at the end of a sentence is fun. Not every sentence needs one.</li><li>No animations, no shadows, no WordArt.</li></ul>" +
+      "<p><strong>The 3 final tests:</strong> Step back 3 steps: can you read it? Do the 3 slides look like sisters? Can you say every word?</p></section>";
+    h += '<div id="nextroom">' + nextRoomHTML("design") + "</div>";
+    return h;
+  }
+
+  function messages() {
+    var p = pal();
+    var m1 = "Hi Claude! My name is Amalia. I am 10 years old. I need 3 slides for my English class. Please use only my words. Do not add new words.";
+    var m2 = state.slides.map(function (s, i) { return "Slide " + (i + 1) + ": " + s.title + "\n" + (s.lines.length ? s.lines.join("\n") : "(write your sentences in the Write room first)"); }).join("\n\n");
+    var m3 = "Please check my spelling and grammar. Do not fix it. Tell me where the mistakes are, and I will fix them.";
+    var m4 = "Please make a PowerPoint file (.pptx). Put one photo on each slide. " +
+      (p ? "Use the " + p.name + " colors: background " + p.bg + ", words " + p.text + ", titles " + p.title + ". " : "(choose your colors in the Design room first) ") +
+      "Use the font Century Gothic. Put the photo on the left half and my words on the right. Titles size 44, words size 28. No animations." +
+      (function () { var f = FRAMES.filter(function (x) { return x.id === state.frame; })[0]; return f && f.say ? " " + f.say : ""; })() +
+      (function () {
+        var parts = [0, 1, 2].map(function (i) { var st = state.stickers[String(i)] || []; if (!st.length) return ""; return "Slide " + (i + 1) + ": " + st[0] + " on the top right corner of the photo" + (st[1] ? ", " + st[1] + " on the bottom left corner" : "") + "."; }).filter(Boolean);
+        return parts.length ? " Put big emoji stickers on the photos, a little tilted. " + parts.join(" ") : "";
+      })();
+    return [m1, m2, m3, m4];
+  }
+  function roomClaude() {
+    var k = state.keys, ms = messages();
+    var h = '<div class="intro"><h2>Build with Claude</h2><p>Claude is your helper, not the author. You write. Claude checks and builds. Claude can make mistakes, so you always check its work.</p>' +
+      '<p class="he">Claude הוא עוזר, לא הכותב. את כותבת, Claude בודק ובונה. גם Claude טועה לפעמים, אז תמיד בודקים.</p></div>';
+    h += '<section class="card"><h3>Mission 7. The 4 super keys</h3><p>Type in the box and try each key. Each one turns green.</p><div class="keys">' +
+      keyHTML("shift", "Shift + letter", "makes a capital letter", k.shift) + keyHTML("backspace", "Backspace", "erases a letter", k.backspace) +
+      keyHTML("enter", "Enter", "starts a new line", k.enter) + keyHTML("undo", "Ctrl + Z", "magic undo", k.undo) +
+      '</div><label for="keypad" class="he">נסי כל מקש בתיבה.</label><textarea id="keypad" placeholder="Type here. Try: Hello Amalia"></textarea></section>';
+    h += '<section class="card"><h3>Missions 8 and 9. Talk to Claude</h3><p>Open Claude. Copy each message, paste it with Ctrl + V, and send. Wait for the answer before the next one.</p>' +
+      '<p class="he">פתחי את Claude. העתיקי כל הודעה, הדביקי עם Ctrl + V ושלחי. חכי לתשובה לפני ההודעה הבאה.</p>' +
+      '<p><a class="link" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude in a new tab</a></p>';
+    var labels = ["Say hello and set the rule", "Send your slides", "Ask for a check, not a fix. Fix the mistakes yourself, here in the Write room too.", "Click the paperclip and add your 3 photos. Then send this message."];
+    ms.forEach(function (m, j) {
+      h += '<div class="msg"><div class="row"><span class="step">' + (j + 1) + "</span><strong>" + esc(labels[j]) + '</strong></div><pre id="msg-' + j + '">' + esc(m) + '</pre><div><button class="btn small" data-copy="' + j + '">Copy message ' + (j + 1) + "</button></div></div>";
+    });
+    var c3 = all(state.copied, [0, 1, 2]);
+    h += '<label class="check"><input type="checkbox" id="cl-fixed" data-cl="fixed"' + (state.claude.fixed ? " checked" : "") + (c3 ? "" : " disabled") + '> I fixed every mistake Claude found, here in the Write room too.</label>' +
+      (c3 ? "" : '<small style="color:var(--muted)">Copy messages 1, 2 and 3 first.</small>');
+    h += '<label class="check"><input type="checkbox" id="cl-file" data-cl="file"' + (state.claude.file ? " checked" : "") + (state.copied[3] ? "" : " disabled") + '> Claude made my PowerPoint file, and I can see it.</label>' +
+      (state.copied[3] ? "" : '<small style="color:var(--muted)">Copy message 4 first.</small>');
+    h += '<div class="note"><strong>Did Claude change your words?</strong> Type: <em>Please use only my words on Slide 2.</em></div></section>';
+    var usb = ["Every word on the slides is my word. I read them all out loud.", "I clicked Download. The file is in Downloads.", "I put the USB in and dragged the file onto it.", "I opened the file from the USB. All 3 photos show.", "A grown-up emailed a backup copy."];
+    h += '<section class="card"><h3>Mission 10. Check, save and test</h3><p class="he">בדקי, שמרי על הדיסק און קי ובדקי שהקובץ נפתח.</p>' +
+      (state.done[9] ? "" : '<p style="color:var(--muted)">This opens when you have your PowerPoint file (mission 9).</p>') +
+      usb.map(function (t, j) { return '<label class="check"><input type="checkbox" id="usb-' + j + '" data-usb="' + j + '"' + (state.usb[j] ? " checked" : "") + (state.done[9] ? "" : " disabled") + "> " + esc(t) + (j === 4 ? " (extra)" : "") + "</label>"; }).join("") + "</section>";
+    h += '<div id="nextroom">' + nextRoomHTML("claude") + "</div>";
+    return h;
+  }
+  function keyHTML(id, kbd, what, ok) { return '<div class="key' + (ok ? " ok" : "") + '" id="key-' + id + '"><kbd>' + kbd + "</kbd><small>" + what + "</small></div>"; }
+
+  function roomPractice() {
+    var i = ui.practiceSlide, s = state.slides[i], hide = ui.mode === "photo" && !ui.peek;
+    var h = '<div class="intro"><h2>Practice like a star</h2><p>Look at your photo and tell about it in your own words. Peek only if you forget.</p>' +
+      '<p class="he">הסתכלי רק על התמונה וספרי עליה במילים שלך. הציצי רק אם שכחת.</p></div>';
+    var R = ui.run;
+    h += '<section class="card"><h3>Practice runs</h3><p>A run is all 3 slides, one after the other, said out loud. Take your time: a run counts only if it takes at least 1 minute.</p>' +
+      '<p class="he">ריצה = כל 3 השקופיות ברצף, בקול. ריצה נספרת רק אם היא לוקחת לפחות דקה.</p>' +
+      (R ? '<div class="row"><span class="pill">Run in progress: slide ' + (ui.practiceSlide + 1) + " of 3" + (R.peeked || ui.mode === "words" ? "" : " · no peeking so far") + '</span><button class="btn" data-runnext="1">' + (ui.practiceSlide < 2 ? "Next slide" : "Finish my run") + '</button><button class="btn ghost small" data-runstop="1">Stop</button></div>'
+         : '<div><button class="btn" data-runstart="1">Start a practice run</button></div>') +
+      '<div class="row"><span class="pill' + (state.runs >= 2 ? " ok" : "") + '">Mission 11: ' + Math.min(state.runs, 2) + " of 2 runs</span>" +
+      '<span class="pill' + (state.cleanRuns >= 1 ? " ok" : "") + '">Mission 12: ' + (state.cleanRuns >= 1 ? "a run with photos only, no peeking. Done!" : "do 1 run in Photo only, no peeking") + "</span></div>" +
+      '<label class="check"><input type="checkbox" id="filmed" data-filmed="1"' + (state.filmed ? " checked" : "") + (state.runs >= 1 ? "" : " disabled") + "> I filmed one run and found 2 things I did well.</label>" +
+      (state.runs >= 1 ? "" : '<small style="color:var(--muted)">Finish one run first.</small>') + "</section>";
+    h += '<div class="tabs" role="tablist">' + [0, 1, 2].map(function (j) { return '<button class="tab" role="tab" id="ptab-' + j + '" data-ptab="' + j + '" aria-selected="' + (j === i) + '">Slide ' + (j + 1) + "</button>"; }).join("") + "</div>";
+    var bp = pal() || { title: "#555555" };
+    h += '<div class="stage"><div class="bigphoto' + (photos[i] ? " has" + (state.frame ? " f-" + state.frame : "") : "") + '" style="--fc:' + bp.title + '">' + (photos[i] ? picHTML(i) : "<span>Add a photo in the Design room</span>") + "</div>" +
+      '<div class="card"><div class="seg" role="group" aria-label="Words"><button data-mode="words" aria-pressed="' + (ui.mode === "words") + '">Words on</button><button data-mode="photo" aria-pressed="' + (ui.mode === "photo") + '">Photo only</button></div>' +
+      '<h3>' + esc(s.title) + '</h3><div class="' + (hide ? "hidden-words" : "") + '" id="pwords" aria-hidden="' + hide + '">' + (s.lines.length ? s.lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") : "<p>Write your sentences first.</p>") + "</div>" +
+      '<div class="row">' + (ui.mode === "photo" ? '<button class="btn ghost small" data-peek="1">' + (ui.peek ? "Hide words" : "Peek") + "</button>" : "") +
+      (tts ? '<button class="btn ghost small" data-psay="1">Hear it</button>' : "") + "</div>" +
+      '<div class="row"><span class="timer" id="timer">1:00</span><button class="btn small" data-timer="1" id="timerbtn">Start 1 minute</button></div></div></div>';
+    h += '<section class="card"><h3>If you forget on Thursday</h3><ul style="margin:0;padding-left:20px"><li>Take one slow breath.</li><li>Look at your photo, then at your slide.</li><li>Say: "Sorry, one second." Then go on.</li></ul></section>';
+    var thu = isThursday();
+    var th = ["One last practice out loud", "The USB is in my bag", "A paper copy of my sentences is in my bag", "One slow breath. I am ready!"];
+    h += '<section class="card"><h3>Mission 13. Thursday morning</h3>' + (thu ? "" : '<p style="color:var(--muted)">This opens on Thursday morning, 3/12.</p>') + th.map(function (t, j) { return '<label class="check"><input type="checkbox" id="thu-' + j + '" data-thu="' + j + '"' + (state.thursday[j] ? " checked" : "") + (thu ? "" : " disabled") + "> " + esc(t) + "</label>"; }).join("") + "</section>";
+    return h;
+  }
+
+  /* ---------- render + routing ---------- */
+  var ROOMS = { missions: roomMissions, write: roomWrite, design: roomDesign, claude: roomClaude, practice: roomPractice };
+  function current() { var h = (location.hash || "").replace("#", ""); return ROOMS[h] ? h : "missions"; }
+  var LOCKSVG = '<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var NAVSUB = { missions: "Plan and stars", write: "Missions 1 to 4", design: "Missions 5 and 6", claude: "Missions 7 to 10", practice: "Missions 11 to 13" };
+  function render() {
+    var r = current();
+    if (!unlocked(r)) { var b = blocker(r); celebrate("Locked. Finish the " + ROOMNAME[b] + " room first.", false); history.replaceState(null, "", "#" + b); r = b; }
+    navUpdate(r);
+    document.getElementById("view").innerHTML = ROOMS[r]();
+    document.getElementById("stars").textContent = stars();
+  }
+  function navUpdate(r) {
+    document.querySelectorAll("nav.rooms a").forEach(function (a) {
+      var id = a.getAttribute("href").slice(1), open = unlocked(id);
+      a.classList.toggle("locked", !open);
+      if (open) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");
+      a.innerHTML = (open ? "" : LOCKSVG) + ROOMNAME[id] + "<span>" + (open ? NAVSUB[id] : "Finish " + ROOMNAME[blocker(id)] + " first") + "</span>";
+      if (id === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  document.querySelector("nav.rooms").addEventListener("click", function (e) {
+    var a = e.target.closest("a"); if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    if (!unlocked(id)) { e.preventDefault(); celebrate("Locked. Finish the " + ROOMNAME[blocker(id)] + " room first.", false); }
+  });
+  window.addEventListener("hashchange", function () { stopTimer(); render(); window.scrollTo(0, 0); });
+
+  var view = document.getElementById("view");
+  view.addEventListener("click", function (e) {
+    var t = e.target.closest("button, a"); if (!t) return;
+    var d = t.dataset;
+    if (t.tagName === "A" && d.slide !== undefined && d.slide !== "") { ui.slide = +d.slide; return; }
+    if (d.tab) { ui.slide = +d.tab; ui.emojiFor = null; render(); return; }
+    if (d.starter) {
+      var s = state.slides[ui.slide]; if (s.lines.length >= MAXLINES) return;
+      s.lines.push(SLIDES[ui.slide].starters[+d.starter]); save(); render();
+      var inp = document.getElementById("line-" + ui.slide + "-" + (s.lines.length - 1));
+      if (inp) { inp.focus(); var at = inp.value.indexOf("___"); if (at >= 0) inp.setSelectionRange(at, at + 3); }
+      return;
+    }
+    if (d.blank) { var s2 = state.slides[ui.slide]; if (s2.lines.length >= MAXLINES) return; s2.lines.push(""); save(); render(); var i2 = document.getElementById("line-" + ui.slide + "-" + (s2.lines.length - 1)); if (i2) i2.focus(); return; }
+    if (d.split) { var row = t.closest(".line"), inpEl = row && row.querySelector("input[data-line]"); if (inpEl) splitLine(+inpEl.dataset.line, false); return; }
+    if (d.emo !== undefined) { ui.emojiFor = ui.emojiFor === +d.emo ? null : +d.emo; render(); return; }
+    if (d.pick !== undefined) {
+      var ek = ui.emojiFor, esl = state.slides[ui.slide]; if (ek === null || ek === undefined || esl.lines[ek] === undefined) return;
+      var base = noEmojiEnd(esl.lines[ek].replace(/\s+$/, ""));
+      esl.lines[ek] = d.pick ? base + " " + d.pick : base;
+      ui.emojiFor = null; save(); render(); return;
+    }
+    if (d.del) { state.slides[ui.slide].lines.splice(+d.del, 1); ui.emojiFor = null; save(); render(); return; }
+    if (d.say) { speak(state.slides[ui.slide].lines[+d.say]); return; }
+    if (d.sayall) { var sl = state.slides[ui.slide]; speak(sl.lines.join(" ")); return; }
+    if (d.frame !== undefined) { state.frame = d.frame; save(); render(); return; }
+    if (d.stick !== undefined) { var arr = state.stickers[d.stick] || (state.stickers[d.stick] = []); if (arr.length < 2) { arr.push(d.e); save(); render(); } return; }
+    if (d.unstick) { var bits = d.unstick.split(":"); (state.stickers[bits[0]] || []).splice(+bits[1], 1); save(); render(); return; }
+    if (d.pal) { state.palette = d.pal; save(); autoTicks(); render(); return; }
+    if (d.unphoto) { photos[+d.unphoto] = ""; savePhoto(+d.unphoto); delete state.done[6]; save(); render(); return; }
+    if (d.copy) {
+      var text = messages()[+d.copy];
+      if (!state.copied[d.copy]) { state.copied[d.copy] = true; save(); setTimeout(function () { render(); }, 1900); }
+      var done = function () { t.textContent = "Copied!"; setTimeout(function () { t.textContent = "Copy message " + (+d.copy + 1); }, 1800); };
+      try {
+        navigator.clipboard.writeText(text).then(done, function () { selectPre(+d.copy); t.textContent = "Press Ctrl + C"; });
+      } catch (err) { selectPre(+d.copy); t.textContent = "Press Ctrl + C"; }
+      return;
+    }
+    if (d.ptab) { if (ui.run) { celebrate("During a run, use Next slide.", false); return; } ui.practiceSlide = +d.ptab; ui.peek = false; stopTimer(); render(); return; }
+    if (d.mode) { ui.mode = d.mode; ui.peek = false; if (ui.run && d.mode === "words") ui.run.peeked = true; render(); return; }
+    if (d.peek) { ui.peek = !ui.peek; if (ui.run && ui.peek) ui.run.peeked = true; render(); return; }
+    if (d.psay) { var ps = state.slides[ui.practiceSlide]; speak(ps.title.replace(/[^\x20-\x7E]/g, "").trim() + ". " + ps.lines.join(" ")); return; }
+    if (d.timer) { if (tick) stopTimer(); else startTimer(); return; }
+    if (d.runstart) { ui.run = { start: Date.now(), peeked: ui.mode === "words" }; ui.practiceSlide = 0; ui.peek = false; render(); window.scrollTo(0, 0); return; }
+    if (d.runstop) { ui.run = null; render(); return; }
+    if (d.runnext) {
+      if (ui.practiceSlide < 2) { ui.practiceSlide++; ui.peek = false; render(); window.scrollTo(0, 0); return; }
+      var secs = (Date.now() - ui.run.start) / 1000, clean = !ui.run.peeked && ui.mode === "photo";
+      ui.run = null;
+      if (secs < 60) { render(); celebrate("Too fast! Say every sentence slowly, then try again.", false); return; }
+      state.runs = Math.min(99, state.runs + 1); if (clean) state.cleanRuns = Math.min(99, state.cleanRuns + 1);
+      save(); autoTicks(); render(); celebrate("Great run! That's " + state.runs + (state.runs === 1 ? " run." : " runs."), false); return;
+    }
+  });
+  /* One sentence per line: a new sentence moves to its own line by itself. */
+  function splitLine(li, typing) {
+    var sl3 = state.slides[ui.slide];
+    var parts = (sl3.lines[li] || "").replace(/^\s+/, "").match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g) || [];
+    parts = parts.map(function (x, n) { return n === parts.length - 1 && typing ? x.replace(/^\s+/, "") : x.trim(); }).filter(function (x) { return x.length; });
+    parts = parts.reduce(function (acc, x) { if (acc.length && !/[A-Za-z0-9]/.test(x)) acc[acc.length - 1] += " " + x.trim(); else acc.push(x); return acc; }, []);
+    if (parts.length < 2) return;
+    var room = MAXLINES - sl3.lines.length + 1;
+    if (parts.length > room) {
+      if (room <= 1) { celebrate("4 sentences is the most. Pick your best ones.", false); return; }
+      parts = parts.slice(0, room - 1).concat([parts.slice(room - 1).join(" ")]);
+      celebrate("4 sentences is the most. Pick your best ones.", false);
+    }
+    sl3.lines.splice.apply(sl3.lines, [li, 1].concat(parts)); save(); render();
+    var last = document.getElementById("line-" + ui.slide + "-" + (li + parts.length - 1));
+    if (last) { last.focus(); var L = last.value.length; last.setSelectionRange(L, L); }
+  }
+  function selectPre(j) { var pre = document.getElementById("msg-" + j); if (!pre) return; var r = document.createRange(); r.selectNodeContents(pre); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+
+  view.addEventListener("input", function (e) {
+    var t = e.target, d = t.dataset;
+    if (d.line !== undefined) {
+      var k = +d.line; state.slides[ui.slide].lines[k] = t.value;
+      if (NEXT_SENTENCE.test(t.value)) { splitLine(k, true); return; }
+      var c = document.getElementById("checks-" + k); if (c) c.innerHTML = checksHTML(t.value);
+      var pv = document.getElementById("preview"); if (pv) pv.innerHTML = slideHTML(ui.slide);
+      save(); return;
+    }
+    if (d.title !== undefined) { state.slides[+d.title].title = t.value; var pv2 = document.getElementById("preview"); if (pv2) pv2.innerHTML = slideHTML(ui.slide); save(); return; }
+  });
+  view.addEventListener("focusout", function (e) { if (e.target.dataset && e.target.dataset.line !== undefined) { autoTicks(); refreshTabs(); } });
+  function refreshTabs() {
+    SLIDES.forEach(function (sl, j) {
+      var tb = document.getElementById("tab-" + j); if (!tb) return; var r = slideReady(j);
+      tb.innerHTML = "Slide " + (j + 1) + (r.polished ? '<span class="pill ok">Polished</span>' : r.written ? '<span class="pill">Written</span>' : "");
+    });
+  }
+  view.addEventListener("change", function (e) {
+    var t = e.target, d = t.dataset;
+    if (d.plan) { state.plan[d.plan][d.k] = t.value; save(); render(); return; }
+    if (d.known !== undefined) { state.slides[+d.known].known = t.checked; save(); autoTicks(); refreshTabs(); return; }
+    if (d.usb !== undefined) { state.usb[d.usb] = t.checked; save(); autoTicks(); return; }
+    if (d.thu !== undefined) { state.thursday[d.thu] = t.checked; save(); autoTicks(); return; }
+    if (d.cl) { state.claude[d.cl] = t.checked; save(); autoTicks(); render(); return; }
+    if (d.filmed) { state.filmed = t.checked; save(); autoTicks(); render(); return; }
+    if (d.photo !== undefined && t.files && t.files[0]) {
+      var idx = +d.photo; shrink(t.files[0], function (url) { if (!url) { celebrate("That photo didn't work. Try another one.", false); return; } photos[idx] = url; savePhoto(idx); autoTicks(); render(); });
+    }
+  });
+  view.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.dataset && e.target.dataset.line !== undefined) {
+      e.preventDefault();
+      var sl4 = state.slides[ui.slide], li4 = +e.target.dataset.line;
+      if (sl4.lines.length >= MAXLINES) { celebrate("4 sentences is the most. Pick your best ones.", false); return; }
+      sl4.lines.splice(li4 + 1, 0, ""); save(); render();
+      var nx = document.getElementById("line-" + ui.slide + "-" + (li4 + 1)); if (nx) nx.focus();
+      return;
+    }
+    if (e.target.id !== "keypad") return;
+    var k = state.keys, changed = false;
+    if (e.shiftKey && e.key.length === 1 && /[A-Z]/.test(e.key) && !k.shift) { k.shift = true; changed = true; }
+    if (e.key === "Backspace" && !k.backspace) { k.backspace = true; changed = true; }
+    if (e.key === "Enter" && !k.enter) { k.enter = true; changed = true; }
+    if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z") && !k.undo) { k.undo = true; changed = true; }
+    if (changed) {
+      ["shift", "backspace", "enter", "undo"].forEach(function (id) { var el = document.getElementById("key-" + id); if (el) el.classList.toggle("ok", !!k[id]); });
+      save(); autoTicks();
+    }
+  });
+
+  function shrink(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 900, w = img.width, h = img.height, sc = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        try { cb(c.toDataURL("image/jpeg", 0.72)); } catch (e) { cb(""); }
+      };
+      img.onerror = function () { cb(""); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(""); };
+    reader.readAsDataURL(file);
+  }
+
+  var tick = null, left = 60;
+  function startTimer() {
+    left = 60; showTime();
+    var b = document.getElementById("timerbtn"); if (b) b.textContent = "Stop";
+    tick = setInterval(function () { left--; showTime(); if (left <= 0) { stopTimer(); celebrate("One minute! Well done.", false); } }, 1000);
+  }
+  function stopTimer() { if (tick) clearInterval(tick); tick = null; var b = document.getElementById("timerbtn"); if (b) b.textContent = "Start 1 minute"; }
+  function showTime() { var el = document.getElementById("timer"); if (el) el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); }
+
+  /* Backup and restore: plain text, so it works on any website and can be emailed. */
+  function backupText() { return JSON.stringify({ app: "amalia-studio", v: 2, savedAt: new Date().toISOString(), state: state, photos: photos }); }
+  document.getElementById("bk-copy").addEventListener("click", function () {
+    var txt = backupText(), msg = document.getElementById("bk-msg"), out = document.getElementById("bk-out");
+    var show = function () { out.hidden = false; out.value = txt; out.focus(); out.select(); msg.textContent = "Press Ctrl + C to copy, then paste it into an email."; };
+    try {
+      navigator.clipboard.writeText(txt).then(function () { out.hidden = true; msg.textContent = "Copied! Paste it into an email to yourself (Ctrl + V)."; }, show);
+    } catch (e) { show(); }
+  });
+  var restoreArmed = false;
+  document.getElementById("bk-in").addEventListener("input", function () { restoreArmed = false; document.getElementById("bk-restore").textContent = "Restore this backup"; document.getElementById("bk-rmsg").textContent = ""; });
+  document.getElementById("bk-restore").addEventListener("click", function () {
+    var btn = this, msg = document.getElementById("bk-rmsg"), data = null;
+    try { data = JSON.parse(document.getElementById("bk-in").value.trim()); } catch (e) {}
+    if (!data || data.app !== "amalia-studio" || !data.state) { msg.textContent = "That text is not a backup from this app. Copy the whole backup and try again."; return; }
+    if (!restoreArmed) { restoreArmed = true; btn.textContent = "Yes, replace the work on this computer"; msg.textContent = "Backup from " + new Date(data.savedAt || Date.now()).toLocaleString() + ". Click again to restore."; return; }
+    state = merge(defaults(), data.state);
+    photos = [0, 1, 2].map(function (i) { var x = data.photos && data.photos[i]; return (typeof x === "string" && x.indexOf("data:image/") === 0) ? x : ""; });
+    save(); [0, 1, 2].forEach(savePhoto);
+    restoreArmed = false; btn.textContent = "Restore this backup"; document.getElementById("bk-in").value = "";
+    msg.textContent = "Restored!";
+    autoTicks(true); render();
+  });
+
+  autoTicks(true);
+  render();
+  note(state.updatedAt ? "Saved on this computer." : "Your work saves on this computer.");
+})();
+</script>
+
+</body>
+</html>
